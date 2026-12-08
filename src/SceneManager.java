@@ -8,7 +8,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -67,7 +66,7 @@ public abstract class SceneManager {
         buttonList[0].setOnAction(event -> {
             Stage newWindow = new Stage();
             newWindow.setTitle("Add Event");
-            newWindow.setScene(getAddEventScene());
+            newWindow.setScene(getAddEventScene(events));
             newWindow.initModality(Modality.APPLICATION_MODAL);
             newWindow.showAndWait();
         });
@@ -97,22 +96,45 @@ public abstract class SceneManager {
         return result;
     }
 
-    private static Scene getAddEventScene(){
+    private static Scene getAddEventScene(ListView<BorderPane> events){
         AnchorPane root= new AnchorPane();
-        
+
+        TextField nameField= new TextField();
+        nameField.setPromptText("Event name");
+        AnchorPane.setTopAnchor(nameField, 20.0);
+        AnchorPane.setLeftAnchor(nameField, 20.0);
+        AnchorPane.setRightAnchor(nameField, 20.0);
+
+        Label errorLabel= new Label("");
+        AnchorPane.setTopAnchor(errorLabel, 55.0);
+        AnchorPane.setLeftAnchor(errorLabel, 20.0);
+
         Button okButton= new Button("OK");
-        Button cancelButton= new Button("Cancel");
-        
+        Button cancelButton = new Button("Cancel");
+
+        okButton.setOnAction(event ->{
+            String newName= nameField.getText().trim();
+            if (newName.isEmpty()){
+                errorLabel.setText("Name cannot be empty");
+            } else {
+                Stage window= (Stage) okButton.getScene().getWindow();
+                window.close(); 
+            }
+        });
+
+        cancelButton.setOnAction(event ->{
+            Stage window= (Stage) cancelButton.getScene().getWindow();
+            window.close();
+        });
+
         HBox buttons= new HBox();
         buttons.setSpacing(10.0);
         AnchorPane.setBottomAnchor(buttons, 10.0);
-        
+        AnchorPane.setRightAnchor(buttons, 10.0);
         buttons.getChildren().addAll(cancelButton, okButton);
-        root.getChildren().add(buttons);
 
-        Scene result= new Scene(root, 200, 200);
-        return result;
-        
+        root.getChildren().addAll(nameField, errorLabel, buttons);
+        return new Scene(root, 240, 140);
     }
 
     private static Scene getEditEventScene(BorderPane selectedItem, ListView<BorderPane> events){
@@ -137,7 +159,7 @@ public abstract class SceneManager {
                 errorLabel.setText("Name cannot be empty");
             } else {
                 Stage window= (Stage) okButton.getScene().getWindow();
-                window.close();
+                window.close(); 
             }
         });
 
