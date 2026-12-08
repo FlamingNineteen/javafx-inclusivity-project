@@ -13,6 +13,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import nodes.VolEventListItem;
+import javafx.scene.control.TextField;
 
 /* This class allows for a place where scenes can be made. This allows for easy switching
 between scenes and loosely links code. This class should only have static methods and should
@@ -71,26 +72,87 @@ public abstract class SceneManager {
             newWindow.showAndWait();
         });
 
+        buttonList[1].setOnAction(event->{
+            int selectedIndex= events.getSelectionModel().getSelectedIndex();
+            if (selectedIndex>= 0){
+                BorderPane selectedItem= events.getItems().get(selectedIndex);
+                Stage editWindow= new Stage();
+                editWindow.setTitle("Edit Event");
+                editWindow.setScene(getEditEventScene(selectedItem, events));
+                editWindow.initModality(Modality.APPLICATION_MODAL);
+                editWindow.showAndWait();
+            }
+        });
+
+        buttonList[2].setOnAction(event->{
+            int selectedIndex= events.getSelectionModel().getSelectedIndex();
+            if (selectedIndex>= 0){
+                events.getItems().remove(selectedIndex);
+            }
+        });
+
         root.getChildren().addAll(events, buttonPanel);
 
-        Scene result = new Scene(root, window_width, window_height);
+        Scene result= new Scene(root, window_width, window_height);
         return result;
     }
 
-    private static Scene getAddEventScene() {
-        AnchorPane root = new AnchorPane();
+    private static Scene getAddEventScene(){
+        AnchorPane root= new AnchorPane();
         
-        Button okButton = new Button("OK");
-        Button cancelButton = new Button("Cancel");
+        Button okButton= new Button("OK");
+        Button cancelButton= new Button("Cancel");
         
-        HBox buttons = new HBox();
+        HBox buttons= new HBox();
         buttons.setSpacing(10.0);
         AnchorPane.setBottomAnchor(buttons, 10.0);
         
         buttons.getChildren().addAll(cancelButton, okButton);
         root.getChildren().add(buttons);
 
-        Scene result = new Scene(root, 200, 200);
+        Scene result= new Scene(root, 200, 200);
         return result;
+        
+    }
+
+    private static Scene getEditEventScene(BorderPane selectedItem, ListView<BorderPane> events){
+        AnchorPane root= new AnchorPane();
+
+        TextField nameField= new TextField();
+        nameField.setPromptText("Event name");
+        AnchorPane.setTopAnchor(nameField, 20.0);
+        AnchorPane.setLeftAnchor(nameField, 20.0);
+        AnchorPane.setRightAnchor(nameField, 20.0);
+
+        Label errorLabel= new Label("");
+        AnchorPane.setTopAnchor(errorLabel, 55.0);
+        AnchorPane.setLeftAnchor(errorLabel, 20.0);
+
+        Button okButton= new Button("OK");
+        Button cancelButton = new Button("Cancel");
+
+        okButton.setOnAction(event ->{
+            String newName= nameField.getText().trim();
+            if (newName.isEmpty()){
+                errorLabel.setText("Name cannot be empty");
+            } else {
+                Stage window= (Stage) okButton.getScene().getWindow();
+                window.close();
+            }
+        });
+
+        cancelButton.setOnAction(event ->{
+            Stage window= (Stage) cancelButton.getScene().getWindow();
+            window.close();
+        });
+
+        HBox buttons= new HBox();
+        buttons.setSpacing(10.0);
+        AnchorPane.setBottomAnchor(buttons, 10.0);
+        AnchorPane.setRightAnchor(buttons, 10.0);
+        buttons.getChildren().addAll(cancelButton, okButton);
+
+        root.getChildren().addAll(nameField, errorLabel, buttons);
+        return new Scene(root, 240, 140);
     }
 }
