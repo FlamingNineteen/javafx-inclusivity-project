@@ -17,6 +17,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import nodes.VolEventListItem;
 import javafx.scene.control.TextField;
+import javafx.scene.control.DatePicker;
 
 /* This class allows for a place where scenes can be made. This allows for easy switching
 between scenes and loosely links code. This class should only have static methods and should
@@ -28,6 +29,7 @@ public abstract class SceneManager {
         ObservableList<VolEventListItem> eventList = FXCollections.<VolEventListItem>observableArrayList(
             // TODO: Don't hardcode this
             new VolEventListItem("Example Event 1")
+            
         );
 
         // Create the ListView for the events
@@ -114,13 +116,35 @@ public abstract class SceneManager {
 
         TextField nameField= new TextField();
         nameField.setPromptText("Event name");
-        AnchorPane.setTopAnchor(nameField, 20.0);
-        AnchorPane.setLeftAnchor(nameField, 20.0);
-        AnchorPane.setRightAnchor(nameField, 20.0);
+        AnchorPane.setTopAnchor(nameField, 15.0);
+        AnchorPane.setLeftAnchor(nameField, 15.0);
+        AnchorPane.setRightAnchor(nameField, 15.0);
+
+        DatePicker startDatePicker= new DatePicker();
+        AnchorPane.setTopAnchor(startDatePicker, 50.0);
+        AnchorPane.setLeftAnchor(startDatePicker, 15.0);
+        AnchorPane.setRightAnchor(startDatePicker, 15.0);
+
+        TextField startTimeField= new TextField();
+        startTimeField.setPromptText("Start time (e.g. 6:00)");
+        AnchorPane.setTopAnchor(startTimeField, 85.0);
+        AnchorPane.setLeftAnchor(startTimeField, 15.0);
+        AnchorPane.setRightAnchor(startTimeField, 15.0);
+
+        DatePicker endDatePicker= new DatePicker();
+        AnchorPane.setTopAnchor(endDatePicker, 120.0);
+        AnchorPane.setLeftAnchor(endDatePicker, 15.0);
+        AnchorPane.setRightAnchor(endDatePicker, 15.0);
+
+        TextField endTimeField=new TextField();
+        endTimeField.setPromptText("End time (e.g. 7:00)");
+        AnchorPane.setTopAnchor(endTimeField, 155.0);
+        AnchorPane.setLeftAnchor(endTimeField, 15.0);
+        AnchorPane.setRightAnchor(endTimeField, 15.0);
 
         Label errorLabel= new Label("");
-        AnchorPane.setTopAnchor(errorLabel, 55.0);
-        AnchorPane.setLeftAnchor(errorLabel, 20.0);
+        AnchorPane.setTopAnchor(errorLabel, 190.0);
+        AnchorPane.setLeftAnchor(errorLabel, 15.0);
 
         Button okButton= new Button("OK");
         Button cancelButton = new Button("Cancel");
@@ -130,7 +154,14 @@ public abstract class SceneManager {
             if (newName.isEmpty()){
                 errorLabel.setText("Name cannot be empty");
             } else {
-                events.getItems().add(new VolEventListItem(new VolEvent(newName)));
+                VolEvent newEvent=new VolEvent(newName);
+                if (startDatePicker.getValue()!= null){
+                    newEvent.setStartTime(startDatePicker.getValue().atStartOfDay());
+                }
+                if (endDatePicker.getValue()!= null){
+                    newEvent.setEndTime(endDatePicker.getValue().atStartOfDay());
+                }
+                events.getItems().add(new VolEventListItem(newEvent));
                 Stage window= (Stage) okButton.getScene().getWindow();
                 window.close(); 
             }
@@ -147,23 +178,51 @@ public abstract class SceneManager {
         AnchorPane.setRightAnchor(buttons, 10.0);
         buttons.getChildren().addAll(cancelButton, okButton);
 
-        root.getChildren().addAll(nameField, errorLabel, buttons);
-        return new Scene(root, 240, 140);
+        root.getChildren().addAll(nameField, startDatePicker, startTimeField, endDatePicker, endTimeField, errorLabel, buttons);
+        //return new Scene(root, 240, 140);
+        return new Scene(root, 280, 260);
     }
 
     // TODO: Make it so you can change the start and end date and time of an event when adding it
     private static Scene getEditEventScene(VolEventListItem selectedItem, ListView<VolEventListItem> events){
         AnchorPane root= new AnchorPane();
+        VolEvent targetEvent = selectedItem.getVolEvent();
 
         TextField nameField= new TextField();
         nameField.setPromptText("Event name");
-        AnchorPane.setTopAnchor(nameField, 20.0);
-        AnchorPane.setLeftAnchor(nameField, 20.0);
-        AnchorPane.setRightAnchor(nameField, 20.0);
+        AnchorPane.setTopAnchor(nameField, 15.0);
+        AnchorPane.setLeftAnchor(nameField, 15.0);
+        AnchorPane.setRightAnchor(nameField, 15.0);
+
+        DatePicker startDatePicker= new DatePicker();
+        AnchorPane.setTopAnchor(startDatePicker, 50.0);
+        AnchorPane.setLeftAnchor(startDatePicker, 15.0);
+        AnchorPane.setRightAnchor(startDatePicker, 15.0);
+
+        TextField startTimeField= new TextField();
+        startTimeField.setPromptText("Start time");
+        AnchorPane.setTopAnchor(startTimeField, 85.0);
+        AnchorPane.setLeftAnchor(startTimeField, 15.0);
+        AnchorPane.setRightAnchor(startTimeField, 15.0);
+
+        DatePicker endDatePicker= new DatePicker();
+        AnchorPane.setTopAnchor(endDatePicker, 120.0);
+        AnchorPane.setLeftAnchor(endDatePicker, 15.0);
+        AnchorPane.setRightAnchor(endDatePicker, 15.0);
+
+        TextField endTimeField= new TextField();
+        endTimeField.setPromptText("End time");
+        AnchorPane.setTopAnchor(endTimeField, 155.0);
+        AnchorPane.setLeftAnchor(endTimeField, 15.0);
+        AnchorPane.setRightAnchor(endTimeField, 15.0);
+
+        if (targetEvent!= null) {
+            nameField.setText(targetEvent.getName());
+        }
 
         Label errorLabel= new Label("");
-        AnchorPane.setTopAnchor(errorLabel, 55.0);
-        AnchorPane.setLeftAnchor(errorLabel, 20.0);
+        AnchorPane.setTopAnchor(errorLabel, 190.0);
+        AnchorPane.setLeftAnchor(errorLabel, 15.0);
 
         Button okButton= new Button("OK");
         Button cancelButton = new Button("Cancel");
@@ -173,6 +232,16 @@ public abstract class SceneManager {
             if (newName.isEmpty()){
                 errorLabel.setText("Name cannot be empty");
             } else {
+                if (targetEvent!= null){
+                    targetEvent.setName(newName);
+                    if (startDatePicker.getValue()!= null){
+                        targetEvent.setStartTime(startDatePicker.getValue().atStartOfDay()); //learned this from google
+                    }
+                    if (endDatePicker.getValue()!= null){
+                        targetEvent.setEndTime(endDatePicker.getValue().atStartOfDay());
+                    }
+                }
+                events.refresh();
                 Stage window= (Stage) okButton.getScene().getWindow();
                 window.close(); 
             }
@@ -189,8 +258,8 @@ public abstract class SceneManager {
         AnchorPane.setRightAnchor(buttons, 10.0);
         buttons.getChildren().addAll(cancelButton, okButton);
 
-        root.getChildren().addAll(nameField, errorLabel, buttons);
-        return new Scene(root, 240, 140);
+        root.getChildren().addAll(nameField, startDatePicker,startTimeField, endDatePicker,  endTimeField, errorLabel, buttons);
+        return new Scene(root, 280, 260);
     }
 
     private static Scene getEditVolunteersScene(VolEvent event) {
@@ -232,9 +301,31 @@ public abstract class SceneManager {
         AnchorPane.setLeftAnchor(roleBox, 90.0);
         AnchorPane.setBottomAnchor(roleBox, 45.0);
 
+        TextField newRoleField= new TextField();
+        newRoleField.setPromptText("New role");
+        newRoleField.setPrefWidth(120.0);
+        AnchorPane.setLeftAnchor(newRoleField, 10.0);
+        AnchorPane.setBottomAnchor(newRoleField, 40.0);
+
+        Button addRoleButton=new Button("Add Role");
+        AnchorPane.setLeftAnchor(addRoleButton, 138.0);
+        AnchorPane.setBottomAnchor(addRoleButton, 40.0);
+
         Label errorLabel = new Label("");
         AnchorPane.setLeftAnchor(errorLabel, 10.0);
         AnchorPane.setBottomAnchor(errorLabel, 12.0);
+
+        addRoleButton.setOnAction(e ->{
+            String customRole= newRoleField.getText().trim();
+            if (customRole.isEmpty()){
+                errorLabel.setText("Type a role name first");
+            } else{
+                roleBox.getItems().add(customRole);
+                roleBox.setValue(customRole);
+                newRoleField.clear();
+                errorLabel.setText("");
+            }
+        });
 
         Button addButton = new Button("Add");
         Button removeButton = new Button("Remove");
@@ -298,6 +389,8 @@ public abstract class SceneManager {
             lastNameField,
             hoursField,
             roleBox,
+            newRoleField,
+            addRoleButton,
             errorLabel,
             buttonRow
         );
