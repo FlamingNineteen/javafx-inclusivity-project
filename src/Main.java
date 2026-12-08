@@ -1,5 +1,6 @@
 import javafx.application.Application;
 import javafx.stage.Stage;
+import scenes.VolEventListScene;
 
 public class Main extends Application {
     // Constants for default window properties
@@ -15,7 +16,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         try {
             primaryStage.setTitle(WINDOW_NAME);
-            primaryStage.setScene(SceneManager.getEventListScene(WINDOW_WIDTH, WINDOW_HEIGHT));
+            primaryStage.setScene(new VolEventListScene(WINDOW_WIDTH, WINDOW_HEIGHT));
             primaryStage.show();
         }
         
