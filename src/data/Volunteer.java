@@ -1,9 +1,11 @@
 package data;
 
-public class Volunteer {
-    private String firstName;
-    private String lastName;
-    private int hours;
+public class Volunteer extends Person {
+    /**
+     * The amount of minutes that the volunteer
+     * has worked at the event
+     */
+    private int minutes;
 
     /**
      * The role of the volunteer at the event.
@@ -13,48 +15,40 @@ public class Volunteer {
     private String role;
 
     public Volunteer(String firstName, String lastName) {
-        this(firstName, lastName, 0);
+        super(firstName, lastName);
     }
 
-    public Volunteer(String firstName, String lastName, int hours) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.hours = hours;
+    public Volunteer(String firstName, String lastName, int minutes) {
+        super(firstName, lastName);
+        this.minutes = minutes;
     }
 
-    public String getFirstName() {
-        return firstName;
+    public int getMinutes() {
+        return minutes;
     }
 
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getName() {
-        return firstName + " " + lastName;
-    }
-
-    public int getHours() {
-        return hours;
+    public double getHours() {
+        return ((double) minutes) / 60;
     }
 
     public String getRole() {
         return role;
     }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
+    public void setMinutes(int minutes) {
+        this.minutes = minutes;
     }
 
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public void setHours(int hours) {
-        this.hours = hours;
+    public void setHours(double hours) {
+        minutes = (int) (hours / 60);
     }
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + "\nHours: " + getHours() + "\nRole: " + role;
     }
 }

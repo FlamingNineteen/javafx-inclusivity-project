@@ -3,6 +3,6 @@
         "src"
     ],
     "java.project.referencedLibraries": [
-        "/Users/Ghirish/Documents/javafx-inclusivity-project/lib/junit-platform-console-standalone-1.14.4.jar"
+        "lib/**/*.jar"
     ]
 }

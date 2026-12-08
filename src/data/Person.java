@@ -5,17 +5,8 @@ public abstract class Person{
     private String lastName;
 
     public Person(String firstName, String lastName) {
-        if (firstName== null || firstName.trim().isEmpty()){
-            throw new IllegalArgumentException("First name cannot be empty.");
-        } else{
-            this.firstName= firstName.trim();
-        }
-
-        if (lastName== null || lastName.trim().isEmpty()){
-            throw new IllegalArgumentException("Last name cannot be empty.");
-        } else{
-            this.lastName= lastName.trim();
-        }
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
 
     public String getFirstName(){
@@ -27,22 +18,16 @@ public abstract class Person{
     }
 
     public String getName(){
-        return firstName+ " "+lastName;
+        return firstName + " " + lastName;
     }
 
     public void setFirstName(String firstName) {
-        if (firstName != null && !firstName.trim().isEmpty()){
-            this.firstName= firstName.trim();
-        }
+        this.firstName = firstName;
     }
 
     public void setLastName(String lastName) {
-        if (lastName!= null && !lastName.trim().isEmpty()) {
-            this.lastName= lastName.trim();
-        }
+        this.lastName = lastName;
     }
-
-    public abstract String getSummary();
 
     @Override
     public String toString(){
