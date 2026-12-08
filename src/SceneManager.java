@@ -1,12 +1,16 @@
+import java.util.ArrayList;
+
+import data.VolEvent;
+import data.Volunteer;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Orientation;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -21,15 +25,13 @@ public abstract class SceneManager {
     public static Scene getEventListScene(final int window_width, final int window_height) {
         AnchorPane root = new AnchorPane();
         
-        ObservableList<BorderPane> eventList = FXCollections.<BorderPane>observableArrayList(
-            new VolEventListItem(),
-            new VolEventListItem(),
-            new VolEventListItem(),
-            new VolEventListItem()
+        ObservableList<VolEventListItem> eventList = FXCollections.<VolEventListItem>observableArrayList(
+            // TODO: Don't hardcode this
+            new VolEventListItem("Example Event 1")
         );
 
         // Create the ListView for the events
-        ListView<BorderPane> events = new ListView<BorderPane>();
+        ListView<VolEventListItem> events = new ListView<VolEventListItem>();
         
         // Set the Orientation of the ListView
         events.setOrientation(Orientation.VERTICAL);
@@ -42,8 +44,6 @@ public abstract class SceneManager {
         AnchorPane.setRightAnchor(events, 85.0);
         AnchorPane.setBottomAnchor(events, 10.0);
 
-        // TODO: Make buttons functional
-        // TODO: Replace side button panel with right click menu
         VBox buttonPanel = new VBox();
         buttonPanel.setSpacing(5.0);
         AnchorPane.setTopAnchor(buttonPanel, 10.0);
@@ -55,9 +55,9 @@ public abstract class SceneManager {
         their properties via the buttonList array. Also don't
         forget to update the size of the array to fit your
         button */
-        Button[] buttonList = new Button[3];
+        Button[] buttonList = new Button[4];
         int c = 0;
-        for (String i : new String[]{"Add", "Edit", "Remove"}) {
+        for (String i : new String[]{"Add", "Edit", "View", "Remove"}) {
             buttonList[c] = new Button(i);
             buttonPanel.getChildren().add(buttonList[c]);
             c++;
@@ -74,7 +74,7 @@ public abstract class SceneManager {
         buttonList[1].setOnAction(event->{
             int selectedIndex= events.getSelectionModel().getSelectedIndex();
             if (selectedIndex>= 0){
-                BorderPane selectedItem= events.getItems().get(selectedIndex);
+                VolEventListItem selectedItem = (VolEventListItem) events.getItems().get(selectedIndex);
                 Stage editWindow= new Stage();
                 editWindow.setTitle("Edit Event");
                 editWindow.setScene(getEditEventScene(selectedItem, events));
@@ -82,21 +82,77 @@ public abstract class SceneManager {
                 editWindow.showAndWait();
             }
         });
-
+        
         buttonList[2].setOnAction(event->{
+            int selectedIndex= events.getSelectionModel().getSelectedIndex();
+            if (selectedIndex>= 0){
+                VolEventListItem selectedItem = (VolEventListItem) events.getItems().get(selectedIndex);
+                Stage editWindow= new Stage();
+                editWindow.setTitle("Event Settings");
+                editWindow.setScene(getEditVolunteersScene(selectedItem.getVolEvent()));
+                editWindow.initModality(Modality.APPLICATION_MODAL);
+                editWindow.showAndWait();
+            }
+        });
+
+        buttonList[3].setOnAction(event->{
             int selectedIndex= events.getSelectionModel().getSelectedIndex();
             if (selectedIndex>= 0){
                 events.getItems().remove(selectedIndex);
             }
         });
-
+        
         root.getChildren().addAll(events, buttonPanel);
 
         Scene result= new Scene(root, window_width, window_height);
         return result;
     }
 
-    private static Scene getAddEventScene(ListView<BorderPane> events){
+    // TODO: Make it so you can set the start and end date and time of an event when adding it
+    private static Scene getAddEventScene(ListView<VolEventListItem> events){
+        AnchorPane root= new AnchorPane();
+
+        TextField nameField= new TextField();
+        nameField.setPromptText("Event name");
+        AnchorPane.setTopAnchor(nameField, 20.0);
+        AnchorPane.setLeftAnchor(nameField, 20.0);
+        AnchorPane.setRightAnchor(nameField, 20.0);
+
+        Label errorLabel= new Label("");
+        AnchorPane.setTopAnchor(errorLabel, 55.0);
+        AnchorPane.setLeftAnchor(errorLabel, 20.0);
+
+        Button okButton= new Button("OK");
+        Button cancelButton = new Button("Cancel");
+
+        okButton.setOnAction(event ->{
+            String newName= nameField.getText().trim();
+            if (newName.isEmpty()){
+                errorLabel.setText("Name cannot be empty");
+            } else {
+                events.getItems().add(new VolEventListItem(new VolEvent(newName)));
+                Stage window= (Stage) okButton.getScene().getWindow();
+                window.close(); 
+            }
+        });
+
+        cancelButton.setOnAction(event ->{
+            Stage window= (Stage) cancelButton.getScene().getWindow();
+            window.close();
+        });
+
+        HBox buttons= new HBox();
+        buttons.setSpacing(10.0);
+        AnchorPane.setBottomAnchor(buttons, 10.0);
+        AnchorPane.setRightAnchor(buttons, 10.0);
+        buttons.getChildren().addAll(cancelButton, okButton);
+
+        root.getChildren().addAll(nameField, errorLabel, buttons);
+        return new Scene(root, 240, 140);
+    }
+
+    // TODO: Make it so you can change the start and end date and time of an event when adding it
+    private static Scene getEditEventScene(VolEventListItem selectedItem, ListView<VolEventListItem> events){
         AnchorPane root= new AnchorPane();
 
         TextField nameField= new TextField();
@@ -137,44 +193,115 @@ public abstract class SceneManager {
         return new Scene(root, 240, 140);
     }
 
-    private static Scene getEditEventScene(BorderPane selectedItem, ListView<BorderPane> events){
-        AnchorPane root= new AnchorPane();
+    private static Scene getEditVolunteersScene(VolEvent event) {
+        AnchorPane root = new AnchorPane();
 
-        TextField nameField= new TextField();
-        nameField.setPromptText("Event name");
-        AnchorPane.setTopAnchor(nameField, 20.0);
-        AnchorPane.setLeftAnchor(nameField, 20.0);
-        AnchorPane.setRightAnchor(nameField, 20.0);
+        ObservableList<String> volunteerDisplayList = FXCollections.<String>observableArrayList();
+        ListView<String> volunteerListView = new ListView<String>(volunteerDisplayList);
+        AnchorPane.setTopAnchor(volunteerListView, 10.0);
+        AnchorPane.setLeftAnchor(volunteerListView, 10.0);
+        AnchorPane.setRightAnchor(volunteerListView, 10.0);
+        AnchorPane.setBottomAnchor(volunteerListView, 120.0);
 
-        Label errorLabel= new Label("");
-        AnchorPane.setTopAnchor(errorLabel, 55.0);
-        AnchorPane.setLeftAnchor(errorLabel, 20.0);
+        ArrayList<Volunteer> eventVolunteers = event.getVolunteers();
+        for (int i = 0; i < eventVolunteers.size(); i++) {
+            Volunteer v = eventVolunteers.get(i);
+            volunteerDisplayList.add(v.getName() + " - " + v.getRole() + " (" + v.getHours() + " hrs)");
+        }
 
-        Button okButton= new Button("OK");
-        Button cancelButton = new Button("Cancel");
+        TextField firstNameField = new TextField();
+        firstNameField.setPromptText("First name");
+        AnchorPane.setLeftAnchor(firstNameField, 10.0);
+        AnchorPane.setBottomAnchor(firstNameField, 80.0);
 
-        okButton.setOnAction(event ->{
-            String newName= nameField.getText().trim();
-            if (newName.isEmpty()){
-                errorLabel.setText("Name cannot be empty");
+        TextField lastNameField = new TextField();
+        lastNameField.setPromptText("Last name");
+        AnchorPane.setLeftAnchor(lastNameField, 140.0);
+        AnchorPane.setBottomAnchor(lastNameField, 80.0);
+
+        TextField hoursField = new TextField();
+        hoursField.setPromptText("Hours");
+        hoursField.setPrefWidth(70.0);
+        AnchorPane.setLeftAnchor(hoursField, 10.0);
+        AnchorPane.setBottomAnchor(hoursField, 45.0);
+
+        // TODO: Add an option in the dropdown to add more roles
+        ComboBox<String> roleBox = new ComboBox<String>();
+        roleBox.getItems().addAll("Setup", "Check-In", "Distribution", "Cleanup");
+        roleBox.setPromptText("Role");
+        AnchorPane.setLeftAnchor(roleBox, 90.0);
+        AnchorPane.setBottomAnchor(roleBox, 45.0);
+
+        Label errorLabel = new Label("");
+        AnchorPane.setLeftAnchor(errorLabel, 10.0);
+        AnchorPane.setBottomAnchor(errorLabel, 12.0);
+
+        Button addButton = new Button("Add");
+        Button removeButton = new Button("Remove");
+        Button closeButton = new Button("Close");
+
+        addButton.setOnAction(e -> {
+            String first = firstNameField.getText().trim();
+            String last = lastNameField.getText().trim();
+            String role = roleBox.getValue();
+            String hoursText = hoursField.getText().trim();
+
+            if (first.isEmpty() || last.isEmpty()) {
+                errorLabel.setText("Enter first and last name");
+            } else if (role == null) {
+                errorLabel.setText("Choose a role");
+            } else if (hoursText.isEmpty()) {
+                errorLabel.setText("Enter hours");
             } else {
-                Stage window= (Stage) okButton.getScene().getWindow();
-                window.close(); 
+                int hours = Integer.parseInt(hoursText);
+                Volunteer newVol = new Volunteer(first, last, hours);
+                newVol.setRole(role);
+                event.addVolunteers(newVol);
+
+                volunteerDisplayList.clear();
+                ArrayList<Volunteer> updated = event.getVolunteers();
+                for (int i = 0; i < updated.size(); i++) {
+                    Volunteer v = updated.get(i);
+                    volunteerDisplayList.add(v.getName() + " - " + v.getRole() + " (" + v.getHours() + " hrs)");
+                }
+
+                firstNameField.clear();
+                lastNameField.clear();
+                hoursField.clear();
+                roleBox.setValue(null);
+                errorLabel.setText("");
             }
         });
 
-        cancelButton.setOnAction(event ->{
-            Stage window= (Stage) cancelButton.getScene().getWindow();
+        removeButton.setOnAction(e -> {
+            int selectedIndex = volunteerListView.getSelectionModel().getSelectedIndex();
+            if (selectedIndex >= 0) {
+                event.getVolunteers().remove(selectedIndex);
+                volunteerDisplayList.remove(selectedIndex);
+            }
+        });
+
+        closeButton.setOnAction(e -> {
+            Stage window = (Stage) closeButton.getScene().getWindow();
             window.close();
         });
 
-        HBox buttons= new HBox();
-        buttons.setSpacing(10.0);
-        AnchorPane.setBottomAnchor(buttons, 10.0);
-        AnchorPane.setRightAnchor(buttons, 10.0);
-        buttons.getChildren().addAll(cancelButton, okButton);
+        HBox buttonRow = new HBox();
+        buttonRow.setSpacing(8.0);
+        buttonRow.getChildren().addAll(addButton, removeButton, closeButton);
+        AnchorPane.setRightAnchor(buttonRow, 10.0);
+        AnchorPane.setBottomAnchor(buttonRow, 10.0);
 
-        root.getChildren().addAll(nameField, errorLabel, buttons);
-        return new Scene(root, 240, 140);
+        root.getChildren().addAll(
+            volunteerListView,
+            firstNameField,
+            lastNameField,
+            hoursField,
+            roleBox,
+            errorLabel,
+            buttonRow
+        );
+
+        return new Scene(root, 400, 320);
     }
 }

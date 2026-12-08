@@ -24,3 +24,5 @@ public class Main extends Application {
         }
     }
 }
+
+// TODO: Add a directory "test" at this project's root to make JUnit tests 
