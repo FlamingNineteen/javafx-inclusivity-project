@@ -1,9 +1,8 @@
 {
     "java.project.sourcePaths": [
-        "src",
-        "test"
+        "src"
     ],
     "java.project.referencedLibraries": [
-        "lib/**/*.jar"
+        "/Users/Ghirish/Documents/javafx-inclusivity-project/lib/junit-platform-console-standalone-1.14.4.jar"
     ]
 }
