@@ -7,11 +7,12 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
-// TODO: Show and update start data/time and end date/time
+// TODO: Fix a bug where time shows as 0:0
 public class VolEventListItem extends BorderPane {
     private VolEvent volEvent;
     private Text header;
-    private Text dateText;
+    private Text startDateText;
+    private Text endDateText;
     private Text countText;
 
     public VolEventListItem(String name) {
@@ -30,10 +31,16 @@ public class VolEventListItem extends BorderPane {
         header.setStyle("-fx-font-size: 18px;");
         setLeft(header);
 
-        String formattedDate= "No date";
+        String formattedStartDate= "No start date";
         if (volEvent.getStartTime()!= null){
             LocalDateTime start= volEvent.getStartTime();
-            formattedDate= start.getMonthValue() + "/" + start.getDayOfMonth() + "/" + start.getYear();
+            formattedStartDate= "Starts at " + dateTimeToString(start);
+        }
+
+        String formattedEndDate= "No end date";
+        if (volEvent.getEndTime()!= null){
+            LocalDateTime end= volEvent.getEndTime();
+            formattedEndDate= "Ends at " + dateTimeToString(end);
         }
 
         int volunteerCount= 0;
@@ -41,11 +48,12 @@ public class VolEventListItem extends BorderPane {
             volunteerCount= volEvent.getVolunteers().size();
         }
 
-        dateText= new Text(formattedDate);
+        startDateText= new Text(formattedStartDate);
+        endDateText = new Text(formattedEndDate);
         countText= new Text(volunteerCount+ " volunteers");
 
         VBox rightNumbers = new VBox();
-        rightNumbers.getChildren().addAll(dateText, countText);
+        rightNumbers.getChildren().addAll(startDateText, endDateText, countText);
         setRight(rightNumbers);
     }
 
@@ -64,9 +72,16 @@ public class VolEventListItem extends BorderPane {
 
             if (volEvent.getStartTime()!=null){
                 LocalDateTime start= volEvent.getStartTime();
-                dateText.setText(start.getMonthValue() + "/" + start.getDayOfMonth() + "/" + start.getYear());
+                startDateText.setText("Starts at " + dateTimeToString(start));
             } else{
-                dateText.setText("No date");
+                startDateText.setText("No date");
+            }
+
+            if (volEvent.getEndTime()!=null){
+                LocalDateTime end= volEvent.getEndTime();
+                endDateText.setText("Ends at " + dateTimeToString(end));
+            } else{
+                endDateText.setText("No date");
             }
 
             if (volEvent.getVolunteers()!= null){
@@ -81,5 +96,9 @@ public class VolEventListItem extends BorderPane {
         volEvent.setName(name);
         header.setText(name);
         refreshDisplay();
+    }
+
+    private String dateTimeToString(LocalDateTime d) {
+        return d.getMonthValue() + "/" + d.getDayOfMonth() + "/" + d.getYear() + ", " + d.getHour() + ":" + d.getMinute();
     }
 }

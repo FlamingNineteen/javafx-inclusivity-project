@@ -17,6 +17,7 @@ public final class AddEventScene extends Scene {
         this(events, 280, 260);
     }
 
+    // TODO: Make sure the start date and time can never be after the end date and time
     public AddEventScene(ListView<VolEventListItem> events, int width, int height){
         AnchorPane root= new AnchorPane();
 

@@ -17,6 +17,7 @@ public final class EditEventScene extends Scene {
         this(selectedItem, events, 280, 260);
     }
 
+    // TODO: Make sure the start date and time can never be after the end date and time
     public EditEventScene(VolEventListItem selectedItem, ListView<VolEventListItem> events, int width, int height) {
         AnchorPane root= new AnchorPane();
         VolEvent targetEvent = selectedItem.getVolEvent();
