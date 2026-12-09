@@ -17,7 +17,7 @@ public final class AddEventScene extends Scene {
         this(events, 280, 260);
     }
 
-    public AddEventScene(ListView<VolEventListItem> events, int width, int height) {
+    public AddEventScene(ListView<VolEventListItem> events, int width, int height){
         AnchorPane root= new AnchorPane();
 
         TextField nameField= new TextField();
