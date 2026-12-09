@@ -13,6 +13,9 @@ import javafx.scene.text.Text;
 // TODO: Show and update start data/time and end date/time
 public class VolEventListItem extends BorderPane {
     private VolEvent volEvent;
+    private Text header;
+    private Text dateText;
+    private Text countText;
 
     public VolEventListItem(String name) {
         this(new VolEvent(name));
@@ -26,15 +29,26 @@ public class VolEventListItem extends BorderPane {
         super();
         this.volEvent = volEvent;
 
-        Text header = new Text(volEvent.getName());
+        header = new Text(volEvent.getName());
         header.setStyle("-fx-font-size: 18px;");
         setLeft(header);
 
+        String formattedDate= "No date";
+        if (volEvent.getStartTime()!= null){
+            LocalDateTime start= volEvent.getStartTime();
+            formattedDate= start.getMonthValue() + "/" + start.getDayOfMonth() + "/" + start.getYear();
+        }
+
+        int volunteerCount= 0;
+        if (volEvent.getVolunteers()!= null){
+            volunteerCount= volEvent.getVolunteers().size();
+        }
+
+        dateText= new Text(formattedDate);
+        countText= new Text(volunteerCount+ " volunteers");
+
         VBox rightNumbers = new VBox();
-        rightNumbers.getChildren().addAll(
-            new Text("08/12/2036"), // Date
-            new Text("4/12") // Volunteer Count
-        );
+        rightNumbers.getChildren().addAll(dateText, countText);
         setRight(rightNumbers);
     }
 
@@ -44,10 +58,31 @@ public class VolEventListItem extends BorderPane {
 
     public void setVolEvent(VolEvent volEvent) {
         this.volEvent = volEvent;
+        refreshDisplay();
+    }
+
+    public void refreshDisplay(){
+        if (volEvent!= null){
+            header.setText(volEvent.getName());
+
+            if (volEvent.getStartTime()!=null){
+                LocalDateTime start= volEvent.getStartTime();
+                dateText.setText(start.getMonthValue() + "/" + start.getDayOfMonth() + "/" + start.getYear());
+            } else{
+                dateText.setText("No date");
+            }
+
+            if (volEvent.getVolunteers()!= null){
+                countText.setText(volEvent.getVolunteers().size() + " volunteers");
+            } else{
+                countText.setText("0 volunteers");
+            }
+        }
     }
 
     public void setName(String name) {
         volEvent.setName(name);
-
+        header.setText(name);
+        refreshDisplay();
     }
 }

@@ -74,6 +74,7 @@ public final class EditEventScene extends Scene {
                         targetEvent.setEndTime(endDatePicker.getValue().atStartOfDay());
                     }
                 }
+                selectedItem.refreshDisplay();
                 events.refresh();
                 Stage window= (Stage) okButton.getScene().getWindow();
                 window.close(); 
