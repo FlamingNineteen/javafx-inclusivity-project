@@ -50,9 +50,9 @@ public final class VolEventListScene extends Scene {
         their properties via the buttonList array. Also don't
         forget to update the size of the array to fit your
         button */
-        Button[] buttonList = new Button[4];
+        Button[] buttonList = new Button[5];
         int c = 0;
-        for (String i : new String[]{"Add", "Edit", "View", "Remove"}) {
+        for (String i : new String[]{"Add", "Edit", "View", "Remove", "Compare"}) {
             buttonList[c] = new Button(i);
             buttonPanel.getChildren().add(buttonList[c]);
             c++;
@@ -95,6 +95,14 @@ public final class VolEventListScene extends Scene {
             if (selectedIndex>= 0){
                 events.getItems().remove(selectedIndex);
             }
+        });
+
+        buttonList[4].setOnAction(event ->{
+            Stage compareWindow= new Stage();
+            compareWindow.setTitle("Compare Volunteers");
+            compareWindow.setScene(new VolCompareScene(events));
+            compareWindow.initModality(Modality.APPLICATION_MODAL);
+            compareWindow.showAndWait();
         });
         
         root.getChildren().addAll(events, buttonPanel);
