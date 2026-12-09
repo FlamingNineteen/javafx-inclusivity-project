@@ -9,6 +9,8 @@ import javafx.scene.text.Text;
 
 // TODO: Make title update when changed (use bind?)
 // TODO: Make volunteer count update to reflect the actual amount of volunteers in the event
+// TODO: Make date update to relfect actual date of event
+// TODO: Show and update start data/time and end date/time
 public class VolEventListItem extends BorderPane {
     private VolEvent volEvent;
 

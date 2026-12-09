@@ -60,6 +60,10 @@ public class VolEvent {
         return volunteers;
     }
 
+    public Volunteer getVolunteer(int index) {
+        return volunteers.get(index);
+    }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -74,5 +78,9 @@ public class VolEvent {
 
     public void addVolunteers(Volunteer volunteers) {
         this.volunteers.add(volunteers);
+    }
+
+    public void setVolunteer(int index, Volunteer volunteer) {
+        this.volunteers.set(index, volunteer);
     }
 }

@@ -40,7 +40,7 @@ public class Volunteer extends Person {
     }
 
     public void setHours(double hours) {
-        minutes = (int) (hours / 60);
+        this.minutes = (int) (hours * 60);
     }
 
     public void setRole(String role) {

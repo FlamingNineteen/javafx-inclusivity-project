@@ -20,7 +20,7 @@ public final class VolEventListScene extends Scene {
         AnchorPane root = new AnchorPane();
         
         ObservableList<VolEventListItem> eventList = FXCollections.<VolEventListItem>observableArrayList(
-            // TODO: Don't hardcode this
+            // TEMP: Remove this later on (maybe implement saving but it's not needed by the rubric)
             new VolEventListItem("Example Event 1")
             
         );
