@@ -15,13 +15,14 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import nodes.VolEventListItem;
 
 public final class ViewEventScene extends Scene {
-    public ViewEventScene(VolEvent event) {
-        this(event, 400, 320);
+    public ViewEventScene(VolEventListItem eventLi) {
+        this(eventLi.getVolEvent(), eventLi, 400, 320);
     }
 
-    public ViewEventScene(VolEvent event, int width, int height) {
+    public ViewEventScene(VolEvent event, VolEventListItem eventLi, int width, int height) {
         AnchorPane root = new AnchorPane();
 
         ObservableList<String> volunteerDisplayList = FXCollections.<String>observableArrayList();
@@ -121,6 +122,8 @@ public final class ViewEventScene extends Scene {
                 roleBox.setValue(null);
                 errorLabel.setText("");
             }
+
+            eventLi.refreshDisplay();
         });
 
         updateButton.setOnAction(e -> {
@@ -170,6 +173,8 @@ public final class ViewEventScene extends Scene {
                 event.getVolunteers().remove(selectedIndex);
                 volunteerDisplayList.remove(selectedIndex);
             }
+
+            eventLi.refreshDisplay();
         });
 
         closeButton.setOnAction(e -> {

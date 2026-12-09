@@ -84,7 +84,7 @@ public final class VolEventListScene extends Scene {
                 VolEventListItem selectedItem = (VolEventListItem) events.getItems().get(selectedIndex);
                 Stage editWindow= new Stage();
                 editWindow.setTitle("Event Settings");
-                editWindow.setScene(new ViewEventScene(selectedItem.getVolEvent()));
+                editWindow.setScene(new ViewEventScene(selectedItem));
                 editWindow.initModality(Modality.APPLICATION_MODAL);
                 editWindow.showAndWait();
             }
