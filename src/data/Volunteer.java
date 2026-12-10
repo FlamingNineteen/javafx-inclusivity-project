@@ -36,11 +36,11 @@ public class Volunteer extends Person {
     }
 
     public void setMinutes(int minutes) {
-        this.minutes = minutes;
+        this.minutes = (minutes < 0) ? 0 : minutes;
     }
 
     public void setHours(double hours) {
-        this.minutes = (int) (hours * 60);
+        this.minutes = (hours < 0) ? 0 : (int) (hours * 60);
     }
 
     public void setRole(String role) {
