@@ -87,6 +87,8 @@ public final class VolEventListScene extends Scene {
                 editWindow.setScene(new ViewEventScene(selectedItem));
                 editWindow.initModality(Modality.APPLICATION_MODAL);
                 editWindow.showAndWait();
+                selectedItem.refreshDisplay();
+                events.refresh();
             }
         });
 

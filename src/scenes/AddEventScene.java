@@ -11,13 +11,13 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import nodes.VolEventListItem;
+import java.time.LocalDate;
 
 public final class AddEventScene extends Scene {
     public AddEventScene(ListView<VolEventListItem> events) {
         this(events, 280, 260);
     }
 
-    // TODO: Make sure the start date and time can never be after the end date and time
     public AddEventScene(ListView<VolEventListItem> events, int width, int height){
         AnchorPane root= new AnchorPane();
 
@@ -61,16 +61,23 @@ public final class AddEventScene extends Scene {
             if (newName.isEmpty()){
                 errorLabel.setText("Name cannot be empty");
             } else {
-                VolEvent newEvent=new VolEvent(newName);
-                if (startDatePicker.getValue()!= null){
-                    newEvent.setStartTime(startDatePicker.getValue().atStartOfDay());
+                LocalDate startD = startDatePicker.getValue();
+                LocalDate endD = endDatePicker.getValue();
+
+                if (startD != null && endD != null && endD.isBefore(startD)) {
+                    errorLabel.setText("Pick a proper date");
+                } else {
+                    VolEvent newEvent = new VolEvent(newName);
+                    if (startD != null) {
+                        newEvent.setStartTime(startD.atStartOfDay());
+                    }
+                    if (endD != null) {
+                        newEvent.setEndTime(endD.atStartOfDay());
+                    }
+                    events.getItems().add(new VolEventListItem(newEvent));
+                    Stage window = (Stage) okButton.getScene().getWindow();
+                    window.close();
                 }
-                if (endDatePicker.getValue()!= null){
-                    newEvent.setEndTime(endDatePicker.getValue().atStartOfDay());
-                }
-                events.getItems().add(new VolEventListItem(newEvent));
-                Stage window= (Stage) okButton.getScene().getWindow();
-                window.close(); 
             }
         });
 

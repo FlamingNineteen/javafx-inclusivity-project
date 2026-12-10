@@ -65,6 +65,13 @@ public class VolEventListItem extends BorderPane {
         this.volEvent = volEvent;
         refreshDisplay();
     }
+    private String formatDateTime(LocalDateTime dt){
+        String min= String.valueOf(dt.getMinute());
+        if (dt.getMinute()< 10){
+            min= "0"+ min;
+        }
+        return dt.getMonthValue()+ "/" +dt.getDayOfMonth() + "/" +dt.getYear()+ " " + dt.getHour() + ":" + min;
+    }
 
     public void refreshDisplay(){
         if (volEvent!= null){

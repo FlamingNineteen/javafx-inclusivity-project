@@ -1,5 +1,7 @@
 package scenes;
 
+import java.time.LocalDate;
+
 import data.VolEvent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -17,7 +19,6 @@ public final class EditEventScene extends Scene {
         this(selectedItem, events, 280, 260);
     }
 
-    // TODO: Make sure the start date and time can never be after the end date and time
     public EditEventScene(VolEventListItem selectedItem, ListView<VolEventListItem> events, int width, int height) {
         AnchorPane root= new AnchorPane();
         VolEvent targetEvent = selectedItem.getVolEvent();
@@ -66,19 +67,28 @@ public final class EditEventScene extends Scene {
             if (newName.isEmpty()){
                 errorLabel.setText("Name cannot be empty");
             } else {
-                if (targetEvent!= null){
-                    targetEvent.setName(newName);
-                    if (startDatePicker.getValue()!= null){
-                        targetEvent.setStartTime(startDatePicker.getValue().atStartOfDay()); //learned this from google
+                LocalDate startD = startDatePicker.getValue();
+                LocalDate endD = endDatePicker.getValue();
+
+                if (startD != null && endD != null && endD.isBefore(startD)) {
+                    errorLabel.setText("Pick a proper date");
+                } else {
+                    if (targetEvent != null) {
+                        targetEvent.setName(newName);
+                        if (startD != null) {
+                            targetEvent.setStartTime(startD.atStartOfDay());
+                        }
+                        if (endD != null) {
+                            targetEvent.setEndTime(endD.atStartOfDay());
+                        }
                     }
-                    if (endDatePicker.getValue()!= null){
-                        targetEvent.setEndTime(endDatePicker.getValue().atStartOfDay());
+                    if (selectedItem != null) {
+                        selectedItem.refreshDisplay();
                     }
+                    events.refresh();
+                    Stage window = (Stage) okButton.getScene().getWindow();
+                    window.close();
                 }
-                selectedItem.refreshDisplay();
-                events.refresh();
-                Stage window= (Stage) okButton.getScene().getWindow();
-                window.close(); 
             }
         });
 
