@@ -12,6 +12,8 @@ import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import nodes.VolEventListItem;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 
 public final class AddEventScene extends Scene {
     public AddEventScene(ListView<VolEventListItem> events) {
@@ -63,16 +65,46 @@ public final class AddEventScene extends Scene {
             } else {
                 LocalDate startD = startDatePicker.getValue();
                 LocalDate endD = endDatePicker.getValue();
+                
+                // Make sure hour field is correct
+                LocalTime startHour = LocalTime.NOON;
+                LocalTime endHour = LocalTime.NOON;
+
+                String stf = startTimeField.getText();
+                String etf = endTimeField.getText();
+
+                // Make it so it can format
+                if (stf.charAt(1) == ':') {
+                    stf = "0" + stf;
+                }
+
+                if (etf.charAt(1) == ':') {
+                    etf = "0" + stf;
+                }
+
+                try {
+                    startHour = LocalTime.parse(stf);
+                } catch (DateTimeParseException e) {
+                    e.printStackTrace();
+                    // We just pass midnight if the times are incorrectly formatted.
+                }
+
+                try {
+                    endHour = LocalTime.parse(etf);
+                } catch (DateTimeParseException e) {
+                    e.printStackTrace();
+                    // We just pass midnight if the times are incorrectly formatted.
+                }
 
                 if (startD != null && endD != null && endD.isBefore(startD)) {
                     errorLabel.setText("Pick a proper date");
                 } else {
                     VolEvent newEvent = new VolEvent(newName);
                     if (startD != null) {
-                        newEvent.setStartTime(startD.atStartOfDay());
+                        newEvent.setStartTime(startD.atTime(startHour));
                     }
                     if (endD != null) {
-                        newEvent.setEndTime(endD.atStartOfDay());
+                        newEvent.setEndTime(endD.atTime(endHour));
                     }
                     events.getItems().add(new VolEventListItem(newEvent));
                     Stage window = (Stage) okButton.getScene().getWindow();

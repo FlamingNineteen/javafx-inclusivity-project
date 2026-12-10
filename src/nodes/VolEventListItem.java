@@ -7,7 +7,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 
-// TODO: Fix a bug where time shows as 0:0
 public class VolEventListItem extends BorderPane {
     private VolEvent volEvent;
     private Text header;
@@ -65,13 +64,6 @@ public class VolEventListItem extends BorderPane {
         this.volEvent = volEvent;
         refreshDisplay();
     }
-    private String formatDateTime(LocalDateTime dt){
-        String min= String.valueOf(dt.getMinute());
-        if (dt.getMinute()< 10){
-            min= "0"+ min;
-        }
-        return dt.getMonthValue()+ "/" +dt.getDayOfMonth() + "/" +dt.getYear()+ " " + dt.getHour() + ":" + min;
-    }
 
     public void refreshDisplay(){
         if (volEvent!= null){
@@ -106,6 +98,6 @@ public class VolEventListItem extends BorderPane {
     }
 
     private String dateTimeToString(LocalDateTime d) {
-        return d.getMonthValue() + "/" + d.getDayOfMonth() + "/" + d.getYear() + ", " + d.getHour() + ":" + d.getMinute();
+        return d.getMonthValue() + "/" + d.getDayOfMonth() + "/" + d.getYear() + ", " + d.getHour() + ":" + (d.getMinute() > 9 ? "" : "0") + d.getMinute();
     }
 }
